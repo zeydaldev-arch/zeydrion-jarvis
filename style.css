@@ -1,1 +1,568 @@
 
+/* =====================================
+   JARVIS - ANA TASARIM DOSYASI
+   ===================================== */
+
+:root {
+  --bg: #07111f;
+  --panel: #0d1b2c;
+  --panel2: #12243a;
+  --blue: #19a7ff;
+  --cyan: #55e6ff;
+  --text: #edf7ff;
+  --muted: #8ca5bd;
+  --border: rgba(85, 190, 255, .2);
+  --danger: #ff526b;
+  --green: #36e0a1;
+}
+
+/* GENEL AYARLAR */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top, #102b48 0%, transparent 55%),
+    var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* ANA KAPSAYICI */
+
+.app {
+  width: min(100%, 1100px);
+  min-height: 100vh;
+  margin: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ÜST MENÜ */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 45px;
+  height: 45px;
+  border: 2px solid var(--cyan);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--cyan);
+  font-size: 21px;
+  font-weight: bold;
+  box-shadow: 0 0 18px rgba(25, 167, 255, .3);
+}
+
+.brand-info h1 {
+  font-size: 22px;
+  letter-spacing: 3px;
+}
+
+.brand-info p {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 4px;
+  letter-spacing: 1px;
+}
+
+/* SİSTEM DURUMU */
+
+.system-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--green);
+  font-size: 12px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--green);
+}
+
+/* ANA ALAN */
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 0 20px;
+}
+
+.assistant {
+  text-align: center;
+  width: 100%;
+}
+
+/* JARVIS ENERJİ KÜRESİ */
+
+.orb-wrap {
+  width: 190px;
+  height: 190px;
+  margin: 5px auto 20px;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.orb-ring {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(85, 230, 255, .35);
+  border-radius: 50%;
+  animation: rotate 12s linear infinite;
+}
+
+.orb-ring::before,
+.orb-ring::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: var(--cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 14px var(--cyan);
+}
+
+.orb-ring::before {
+  top: 16px;
+  left: 35px;
+}
+
+.orb-ring::after {
+  bottom: 20px;
+  right: 25px;
+}
+
+.orb {
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 35% 30%,
+      #b5f7ff,
+      #19a7ff 30%,
+      #07518b 65%,
+      #06162c
+    );
+
+  box-shadow:
+    0 0 25px rgba(25, 167, 255, .7),
+    0 0 65px rgba(25, 167, 255, .35),
+    inset 0 0 25px rgba(255, 255, 255, .3);
+
+  animation: pulse 3s ease-in-out infinite;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.orb span {
+  font-size: 55px;
+  font-weight: bold;
+  color: white;
+  text-shadow: 0 0 15px white;
+}
+
+/* DİNAMİK DURUMLAR */
+
+.orb.listening {
+  box-shadow:
+    0 0 35px var(--cyan),
+    0 0 100px rgba(85, 230, 255, .5);
+
+  animation: pulse .7s ease-in-out infinite;
+}
+
+.orb.speaking {
+  box-shadow:
+    0 0 40px var(--green),
+    0 0 100px rgba(54, 224, 161, .4);
+
+  animation: pulse .5s ease-in-out infinite;
+}
+
+/* ANİMASYONLAR */
+
+@keyframes rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* ASİSTAN METİNLERİ */
+
+.assistant h2 {
+  font-size: 25px;
+  letter-spacing: 2px;
+}
+
+.assistant-subtitle {
+  color: var(--muted);
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.state {
+  margin: 18px auto;
+  color: var(--cyan);
+  font-size: 13px;
+  min-height: 20px;
+}
+
+/* SOHBET ALANI */
+
+.chat-section {
+  width: 100%;
+  max-width: 760px;
+  margin-top: 10px;
+}
+
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 4px;
+  font-size: 12px;
+}
+
+.chat-header h3 {
+  letter-spacing: 1px;
+}
+
+.chat-header span {
+  color: var(--green);
+}
+
+.chat {
+  width: 100%;
+  height: 300px;
+  overflow-y: auto;
+  background: rgba(13, 27, 44, .78);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* MESAJ KUTULARI */
+
+.message {
+  max-width: 85%;
+  padding: 12px 15px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.message.jarvis {
+  align-self: flex-start;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+}
+
+.message.user {
+  align-self: flex-end;
+  background: #07518b;
+}
+
+.message-label {
+  display: block;
+  font-size: 10px;
+  color: var(--cyan);
+  margin-bottom: 5px;
+  letter-spacing: 1px;
+}
+
+/* KONTROLLER */
+
+.controls {
+  width: 100%;
+  max-width: 760px;
+  margin-top: 15px;
+}
+
+.input-row {
+  display: flex;
+  gap: 9px;
+}
+
+.input-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: white;
+  outline: none;
+}
+
+.input-row input:focus {
+  border-color: var(--blue);
+}
+
+/* BUTONLAR */
+
+.btn {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: white;
+  background: var(--panel2);
+  transition: .2s;
+}
+
+.btn:hover {
+  border-color: var(--cyan);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: scale(.97);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0879c8, #07518b);
+  border: none;
+}
+
+.btn-mic {
+  background: linear-gradient(135deg, #0879c8, #07518b);
+  min-width: 54px;
+  font-size: 20px;
+}
+
+.btn-danger {
+  color: #ff9aa8;
+}
+
+/* HIZLI KOMUTLAR */
+
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 13px;
+}
+
+.quick-actions .btn {
+  font-size: 12px;
+}
+
+/* AYARLAR */
+
+.settings {
+  width: 100%;
+  max-width: 760px;
+  margin-top: 20px;
+  padding: 15px;
+  background: rgba(13, 27, 44, .7);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.settings h3 {
+  font-size: 13px;
+  margin-bottom: 12px;
+  color: var(--cyan);
+}
+
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.settings label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.settings select {
+  background: var(--panel2);
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px;
+  max-width: 100%;
+}
+
+/* ALT BİLGİ */
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 20px 0 5px;
+}
+
+.footer span {
+  color: var(--cyan);
+  padding: 0 4px;
+}
+
+/* KAYDIRMA ÇUBUĞU */
+
+.chat::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat::-webkit-scrollbar-thumb {
+  background: #245477;
+  border-radius: 10px;
+}
+
+.chat::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* MOBİL TASARIM */
+
+@media (max-width: 600px) {
+  .app {
+    padding: 13px;
+  }
+
+  .brand-info h1 {
+    font-size: 18px;
+  }
+
+  .brand-info p {
+    font-size: 9px;
+  }
+
+  .orb-wrap {
+    width: 155px;
+    height: 155px;
+  }
+
+  .orb {
+    width: 105px;
+    height: 105px;
+  }
+
+  .orb span {
+    font-size: 45px;
+  }
+
+  .assistant h2 {
+    font-size: 21px;
+  }
+
+  .chat {
+    height: 260px;
+  }
+
+  .input-row {
+    flex-wrap: wrap;
+  }
+
+  .input-row input {
+    flex-basis: 100%;
+  }
+
+  .input-row .btn {
+    flex: 1;
+  }
+
+  .message {
+    max-width: 94%;
+  }
+
+  .quick-actions .btn {
+    padding: 10px 12px;
+  }
+}
+
+/* KÜÇÜK EKRANLAR */
+
+@media (max-width: 360px) {
+  .brand-info h1 {
+    font-size: 15px;
+  }
+
+  .system-status {
+    font-size: 10px;
+  }
+
+  .assistant h2 {
+    font-size: 18px;
+  }
+
+  .btn {
+    padding: 10px;
+  }
+}
+
+/* HAREKETİ AZALTMA TERCİHİ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
