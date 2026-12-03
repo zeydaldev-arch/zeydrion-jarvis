@@ -5,627 +5,189 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07111f">
-  <meta name="description" content="JARVIS - Kişisel yapay zeka ve sesli asistan">
+  <meta name="description" content="JARVIS kişisel yapay zeka ve sesli asistan">
+  <meta name="author" content="JARVIS">
+
   <title>JARVIS | Personal AI Assistant</title>
 
-  <style>
-    :root {
-      --bg: #07111f;
-      --panel: #0d1b2c;
-      --panel2: #12243a;
-      --blue: #19a7ff;
-      --cyan: #55e6ff;
-      --text: #edf7ff;
-      --muted: #8ca5bd;
-      --border: rgba(85, 190, 255, .2);
-      --danger: #ff526b;
-      --green: #36e0a1;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      min-height: 100vh;
-      background: radial-gradient(ellipse at top, #102b48 0%, transparent 55%), var(--bg);
-      color: var(--text);
-      font-family: Arial, Helvetica, sans-serif;
-      overflow-x: hidden;
-    }
-
-    button, input { font: inherit; }
-    button { cursor: pointer; }
-
-    .app {
-      width: min(100%, 1100px);
-      min-height: 100vh;
-      margin: auto;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 0 22px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; }
-
-    .brand-logo {
-      width: 45px;
-      height: 45px;
-      border: 2px solid var(--cyan);
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      color: var(--cyan);
-      font-size: 21px;
-      font-weight: bold;
-      box-shadow: 0 0 18px rgba(25, 167, 255, .3);
-    }
-
-    .brand h1 { font-size: 22px; letter-spacing: 3px; }
-    .brand p { color: var(--muted); font-size: 11px; margin-top: 4px; letter-spacing: 1px; }
-
-    .status { display: flex; align-items: center; gap: 7px; color: var(--green); font-size: 12px; }
-    .status-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; box-shadow: 0 0 10px var(--green); }
-
-    main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 30px 0 20px; }
-    .assistant { text-align: center; width: 100%; }
-
-    .orb-wrap {
-      width: 190px;
-      height: 190px;
-      margin: 5px auto 20px;
-      display: grid;
-      place-items: center;
-      position: relative;
-    }
-
-    .orb-ring {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      border: 1px solid rgba(85, 230, 255, .35);
-      border-radius: 50%;
-      animation: rotate 12s linear infinite;
-    }
-
-    .orb-ring::before, .orb-ring::after {
-      content: "";
-      position: absolute;
-      width: 9px;
-      height: 9px;
-      background: var(--cyan);
-      border-radius: 50%;
-      box-shadow: 0 0 14px var(--cyan);
-    }
-
-    .orb-ring::before { top: 16px; left: 35px; }
-    .orb-ring::after { bottom: 20px; right: 25px; }
-
-    .orb {
-      width: 125px;
-      height: 125px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #b5f7ff, #19a7ff 30%, #07518b 65%, #06162c);
-      box-shadow: 0 0 25px rgba(25,167,255,.7), 0 0 65px rgba(25,167,255,.35), inset 0 0 25px rgba(255,255,255,.3);
-      animation: pulse 3s ease-in-out infinite;
-      position: relative;
-    }
-
-    .orb::after {
-      content: "J";
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      font-size: 55px;
-      font-weight: bold;
-      color: white;
-      text-shadow: 0 0 15px white;
-    }
-
-    .orb.listening { box-shadow: 0 0 35px var(--cyan), 0 0 100px rgba(85,230,255,.5); animation: pulse .7s ease-in-out infinite; }
-    .orb.speaking { box-shadow: 0 0 40px var(--green), 0 0 100px rgba(54,224,161,.4); animation: pulse .5s ease-in-out infinite; }
-
-    @keyframes rotate { to { transform: rotate(360deg); } }
-    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-
-    .assistant h2 { font-size: 25px; letter-spacing: 2px; }
-    .assistant-subtitle { color: var(--muted); margin-top: 8px; font-size: 14px; }
-    .state { margin: 18px auto; color: var(--cyan); font-size: 13px; min-height: 20px; }
-
-    .chat {
-      width: 100%;
-      max-width: 760px;
-      height: 300px;
-      overflow-y: auto;
-      background: rgba(13,27,44,.78);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 17px;
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .message {
-      max-width: 85%;
-      padding: 12px 15px;
-      border-radius: 12px;
-      font-size: 14px;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-      white-space: pre-wrap;
-    }
-
-    .message.jarvis { align-self: flex-start; background: var(--panel2); border: 1px solid var(--border); }
-    .message.user { align-self: flex-end; background: #07518b; }
-    .message-label { display: block; font-size: 10px; color: var(--cyan); margin-bottom: 5px; letter-spacing: 1px; }
-
-    .controls { width: 100%; max-width: 760px; margin-top: 15px; }
-    .input-row { display: flex; gap: 9px; }
-
-    .input-row input {
-      flex: 1;
-      min-width: 0;
-      padding: 15px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: white;
-      outline: none;
-    }
-
-    .input-row input:focus { border-color: var(--blue); }
-
-    .btn {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-      color: white;
-      background: var(--panel2);
-      transition: .2s;
-    }
-
-    .btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
-    .btn-primary { background: linear-gradient(135deg, #0879c8, #07518b); border: none; }
-    .btn-mic { background: linear-gradient(135deg, #0879c8, #07518b); min-width: 54px; font-size: 20px; }
-    .btn-danger { color: #ff9aa8; }
-
-    .quick-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-top: 13px;
-    }
-
-    .quick-actions .btn { font-size: 12px; }
-
-    .settings {
-      width: 100%;
-      max-width: 760px;
-      margin-top: 20px;
-      padding: 15px;
-      background: rgba(13,27,44,.7);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-
-    .settings h3 { font-size: 13px; margin-bottom: 12px; color: var(--cyan); }
-    .settings-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .settings label { color: var(--muted); font-size: 13px; }
-
-    .settings select {
-      background: var(--panel2);
-      color: white;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 8px;
-      max-width: 100%;
-    }
-
-    footer { text-align: center; color: var(--muted); font-size: 11px; padding: 20px 0 5px; }
-
-    @media (max-width: 600px) {
-      .app { padding: 13px; }
-      .brand h1 { font-size: 18px; }
-      .brand p { font-size: 9px; }
-      .orb-wrap { width: 155px; height: 155px; }
-      .orb { width: 105px; height: 105px; }
-      .assistant h2 { font-size: 21px; }
-      .chat { height: 260px; }
-      .input-row { flex-wrap: wrap; }
-      .input-row input { flex-basis: 100%; }
-      .input-row .btn { flex: 1; }
-      .message { max-width: 94%; }
-    }
-  </style>
+  <!-- Tasarım dosyası -->
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+
   <div class="app">
-    <header>
+
+    <!-- ÜST MENÜ -->
+    <header class="header">
+
       <div class="brand">
         <div class="brand-logo">J</div>
-        <div>
+
+        <div class="brand-info">
           <h1>J.A.R.V.I.S.</h1>
           <p>PERSONAL AI ASSISTANT</p>
         </div>
       </div>
 
-      <div class="status">
+      <div class="system-status">
         <span class="status-dot"></span>
         <span id="connectionStatus">Sistem hazır</span>
       </div>
+
     </header>
 
-    <main>
+    <!-- ANA ALAN -->
+    <main class="main">
+
+      <!-- JARVIS GÖRSELİ -->
       <section class="assistant">
+
         <div class="orb-wrap">
           <div class="orb-ring"></div>
-          <div class="orb" id="orb"></div>
+          <div class="orb" id="orb">
+            <span>J</span>
+          </div>
         </div>
 
         <h2>MERHABA, BEN JARVIS</h2>
-        <p class="assistant-subtitle">Kişisel sesli asistanın hizmetinde.</p>
-        <p class="state" id="state">Seni dinlemeye hazırım.</p>
+
+        <p class="assistant-subtitle">
+          Kişisel yapay zeka asistanın hizmetinde.
+        </p>
+
+        <p class="state" id="state">
+          Seni dinlemeye hazırım.
+        </p>
+
       </section>
 
-      <section class="chat" id="chat" aria-live="polite">
-        <div class="message jarvis">
-          <span class="message-label">JARVIS</span>
-          Merhaba! Ben JARVIS. Sana nasıl yardımcı olabilirim?
+      <!-- SOHBET EKRANI -->
+      <section class="chat-section">
+
+        <div class="chat-header">
+          <h3>JARVIS SOHBET</h3>
+          <span>● Çevrimiçi</span>
         </div>
+
+        <div class="chat" id="chat" aria-live="polite">
+
+          <div class="message jarvis">
+            <span class="message-label">JARVIS</span>
+            <span>
+              Merhaba! Ben JARVIS. Sana nasıl yardımcı olabilirim?
+            </span>
+          </div>
+
+        </div>
+
       </section>
 
+      <!-- MESAJ GÖNDERME -->
       <section class="controls">
+
         <div class="input-row">
-          <input id="userInput" type="text" placeholder="JARVIS'e bir şey sor..." autocomplete="off">
-          <button class="btn btn-primary" id="sendButton">Gönder</button>
-          <button class="btn btn-mic" id="micButton" aria-label="Mikrofon">🎙️</button>
+
+          <input
+            id="userInput"
+            type="text"
+            placeholder="JARVIS'e bir şey sor..."
+            autocomplete="off"
+            aria-label="Mesaj yaz"
+          >
+
+          <button
+            class="btn btn-primary"
+            id="sendButton"
+            type="button"
+          >
+            Gönder
+          </button>
+
+          <button
+            class="btn btn-mic"
+            id="micButton"
+            type="button"
+            aria-label="Mikrofonu başlat"
+          >
+            🎙️
+          </button>
+
         </div>
 
+        <!-- HIZLI KOMUTLAR -->
         <div class="quick-actions">
-          <button class="btn" data-command="Saat kaç?">🕒 Saat</button>
-          <button class="btn" data-command="Bugünün tarihi ne?">📅 Tarih</button>
-          <button class="btn" data-command="YouTube'u aç">▶ YouTube</button>
-          <button class="btn" data-command="Google'ı aç">🔎 Google</button>
-          <button class="btn" data-command="Telefonu kilitle">🔒 Telefonu kilitle</button>
-          <button class="btn btn-danger" id="stopButton">⏹ Sesi durdur</button>
-          <button class="btn" id="clearButton">🗑 Sohbeti temizle</button>
+
+          <button class="btn" data-command="Saat kaç?" type="button">
+            🕒 Saat
+          </button>
+
+          <button class="btn" data-command="Bugünün tarihi ne?" type="button">
+            📅 Tarih
+          </button>
+
+          <button class="btn" data-command="YouTube'u aç" type="button">
+            ▶ YouTube
+          </button>
+
+          <button class="btn" data-command="Google'ı aç" type="button">
+            🔎 Google
+          </button>
+
+          <button class="btn" data-command="GitHub'ı aç" type="button">
+            GitHub
+          </button>
+
+          <button class="btn" data-command="Telefonu kilitle" type="button">
+            🔒 Telefonu kilitle
+          </button>
+
+          <button class="btn btn-danger" id="stopButton" type="button">
+            ⏹ Sesi durdur
+          </button>
+
+          <button class="btn" id="clearButton" type="button">
+            🗑 Sohbeti temizle
+          </button>
+
         </div>
+
       </section>
 
+      <!-- AYARLAR -->
       <section class="settings">
+
         <h3>⚙️ JARVIS AYARLARI</h3>
+
         <div class="settings-row">
-          <label for="voiceSelect">Konuşma sesi</label>
+
+          <label for="voiceSelect">
+            Konuşma sesi
+          </label>
+
           <select id="voiceSelect">
-            <option value="">Varsayılan Türkçe ses</option>
+            <option value="">
+              Varsayılan Türkçe ses
+            </option>
           </select>
+
         </div>
+
       </section>
+
     </main>
 
-    <footer>JARVIS Personal Assistant · İlk geliştirme sürümü</footer>
+    <!-- ALT BİLGİ -->
+    <footer class="footer">
+      JARVIS Personal AI Assistant
+      <span>·</span>
+      Sistem geliştirme sürümü
+    </footer>
+
   </div>
 
-  <script>
-    "use strict";
+  <!-- JavaScript dosyası -->
+  <script src="app.js" defer></script>
 
-    const chat = document.getElementById("chat");
-    const userInput = document.getElementById("userInput");
-    const sendButton = document.getElementById("sendButton");
-    const micButton = document.getElementById("micButton");
-    const stopButton = document.getElementById("stopButton");
-    const clearButton = document.getElementById("clearButton");
-    const stateText = document.getElementById("state");
-    const orb = document.getElementById("orb");
-    const voiceSelect = document.getElementById("voiceSelect");
-    const connectionStatus = document.getElementById("connectionStatus");
-
-    let recognition = null;
-    let isListening = false;
-    let voices = [];
-
-    function addMessage(sender, message) {
-      const box = document.createElement("div");
-      box.className = "message " + sender;
-
-      const label = document.createElement("span");
-      label.className = "message-label";
-      label.textContent = sender === "user" ? "SEN" : "JARVIS";
-
-      const content = document.createElement("span");
-      content.textContent = message;
-
-      box.appendChild(label);
-      box.appendChild(content);
-      chat.appendChild(box);
-      chat.scrollTop = chat.scrollHeight;
-    }
-
-    function loadVoices() {
-      if (!("speechSynthesis" in window)) return;
-
-      voices = window.speechSynthesis.getVoices();
-      voiceSelect.innerHTML = '<option value="">Varsayılan Türkçe ses</option>';
-
-      voices.forEach((voice, index) => {
-        const option = document.createElement("option");
-        option.value = String(index);
-        option.textContent = voice.name + " (" + voice.lang + ")";
-        voiceSelect.appendChild(option);
-      });
-    }
-
-    if ("speechSynthesis" in window) {
-      loadVoices();
-      window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
-
-    function speak(message) {
-      if (!("speechSynthesis" in window)) {
-        stateText.textContent = "Bu tarayıcı sesli yanıtı desteklemiyor.";
-        return;
-      }
-
-      window.speechSynthesis.cancel();
-
-      const speech = new SpeechSynthesisUtterance(message);
-      speech.lang = "tr-TR";
-      speech.rate = 1;
-      speech.pitch = 1;
-      speech.volume = 1;
-
-      if (voiceSelect.value !== "") {
-        const selectedVoice = voices[Number(voiceSelect.value)];
-        if (selectedVoice) speech.voice = selectedVoice;
-      } else {
-        const turkishVoice = voices.find(v => v.lang.toLowerCase().startsWith("tr"));
-        if (turkishVoice) speech.voice = turkishVoice;
-      }
-
-      speech.onstart = () => {
-        stateText.textContent = "JARVIS konuşuyor...";
-        orb.classList.add("speaking");
-      };
-
-      speech.onend = () => {
-        stateText.textContent = "Seni dinlemeye hazırım.";
-        orb.classList.remove("speaking");
-      };
-
-      speech.onerror = () => {
-        orb.classList.remove("speaking");
-        stateText.textContent = "Sesli yanıt tamamlanamadı.";
-      };
-
-      window.speechSynthesis.speak(speech);
-    }
-
-    function reply(message) {
-      addMessage("jarvis", message);
-      speak(message);
-    }
-
-    function stopSpeaking() {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-
-      orb.classList.remove("speaking");
-      stateText.textContent = "Ses durduruldu.";
-    }
-
-    function processCommand(rawText) {
-      const text = rawText.toLocaleLowerCase("tr-TR").trim();
-
-      if (!text) return;
-
-      // EKRAN KİLİTLEME KOMUTU
-      if (
-        text.includes("telefonu kilitle") ||
-        text.includes("ekranı kilitle") ||
-        text.includes("telefon ekranını kilitle") ||
-        text.includes("telefonu kapat") ||
-        text.includes("ekranı kapat")
-      ) {
-        reply(
-          "Ekran kilitleme isteğini aldım. Bu web sürümünde telefonun ekranını doğrudan kilitleme yetkim yok. Android uygulama sürümünde bu özelliği ekleyeceğiz."
-        );
-        return;
-      }
-
-      if (text.includes("merhaba") || text.includes("selam") || text.includes("günaydın")) {
-        reply("Merhaba! Seni dinliyorum. Sana nasıl yardımcı olabilirim?");
-        return;
-      }
-
-      if (text.includes("nasılsın")) {
-        reply("Teşekkür ederim. Sistemlerim çalışır durumda. Sen nasılsın?");
-        return;
-      }
-
-      if (text.includes("adın ne") || text.includes("kimsin")) {
-        reply("Ben JARVIS. Kişisel yapay zeka asistanını geliştirmek için buradayım.");
-        return;
-      }
-
-      if (text.includes("saat kaç") || text.includes("saati söyle")) {
-        const time = new Date().toLocaleTimeString("tr-TR", {
-          hour: "2-digit",
-          minute: "2-digit"
-        });
-        reply("Şu anda saat " + time);
-        return;
-      }
-
-      if (
-        text.includes("bugünün tarihi") ||
-        text.includes("bugün ayın kaçı") ||
-        text.includes("tarih ne")
-      ) {
-        const date = new Date().toLocaleDateString("tr-TR", {
-          day: "numeric",
-          month: "long",
-          year: "numeric"
-        });
-        reply("Bugünün tarihi " + date);
-        return;
-      }
-
-      if (text.includes("youtube")) {
-        reply("YouTube'u açıyorum.");
-        window.open("https://www.youtube.com", "_blank", "noopener");
-        return;
-      }
-
-      if (text.includes("google")) {
-        reply("Google'ı açıyorum.");
-        window.open("https://www.google.com", "_blank", "noopener");
-        return;
-      }
-
-      if (text.includes("github")) {
-        reply("GitHub'ı açıyorum.");
-        window.open("https://github.com", "_blank", "noopener");
-        return;
-      }
-
-      if (text.includes("hava durumu")) {
-        reply("Hava durumunu öğrenebilmem için hava durumu servisine bağlanmamız gerekiyor.");
-        return;
-      }
-
-      if (text.includes("teşekkür") || text.includes("sağ ol")) {
-        reply("Rica ederim. Her zaman yardıma hazırım.");
-        return;
-      }
-
-      if (text.includes("yardım") || text.includes("neler yapabilirsin")) {
-        reply("Şimdilik saat ve tarih söyleyebilir, YouTube, Google ve GitHub açabilir, selamlaşabilir ve ekran kilitleme isteğini tanıyabilirim. Gerçek ekran kilitleme özelliğini Android uygulamasına ekleyeceğiz.");
-        return;
-      }
-
-      if (text === "sus" || text.includes("sesini kes") || text.includes("konuşmayı durdur")) {
-        stopSpeaking();
-        stateText.textContent = "Sesli yanıt durduruldu.";
-        return;
-      }
-
-      reply("Bu komutu henüz öğrenmedim. Beni geliştirdikçe daha fazla işi yapabileceğim.");
-    }
-
-    function sendMessage() {
-      const message = userInput.value.trim();
-      if (!message) return;
-
-      addMessage("user", message);
-      userInput.value = "";
-      processCommand(message);
-    }
-
-    sendButton.addEventListener("click", sendMessage);
-
-    userInput.addEventListener("keydown", event => {
-      if (event.key === "Enter") sendMessage();
-    });
-
-    stopButton.addEventListener("click", stopSpeaking);
-
-    clearButton.addEventListener("click", () => {
-      chat.innerHTML = "";
-      addMessage("jarvis", "Sohbet temizlendi. Yeni bir komut bekliyorum.");
-    });
-
-    const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.lang = "tr-TR";
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-
-      recognition.onstart = () => {
-        isListening = true;
-        stateText.textContent = "Seni dinliyorum...";
-        orb.classList.add("listening");
-        micButton.textContent = "🔴";
-      };
-
-      recognition.onresult = event => {
-        const transcript = event.results[0][0].transcript.trim();
-        if (!transcript) return;
-
-        addMessage("user", transcript);
-        processCommand(transcript);
-      };
-
-      recognition.onerror = event => {
-        const errors = {
-          "not-allowed": "Mikrofon izni verilmedi. Tarayıcı ayarlarını kontrol et.",
-          "no-speech": "Ses algılanamadı. Tekrar deneyebilirsin.",
-          "network": "Ses tanıma için ağ bağlantısı gerekli olabilir.",
-          "audio-capture": "Mikrofon bulunamadı."
-        };
-
-        stateText.textContent = errors[event.error] || "Ses tanıma hatası: " + event.error;
-      };
-
-      recognition.onend = () => {
-        isListening = false;
-        orb.classList.remove("listening");
-        micButton.textContent = "🎙️";
-
-        if (!orb.classList.contains("speaking")) {
-          stateText.textContent = "Seni dinlemeye hazırım.";
-        }
-      };
-    } else {
-      micButton.disabled = true;
-      micButton.title = "Bu tarayıcı ses tanımayı desteklemiyor.";
-      stateText.textContent = "Ses tanıma desteklenmiyor. Chrome kullanmayı dene.";
-    }
-
-    micButton.addEventListener("click", () => {
-      if (!recognition) {
-        stateText.textContent = "Ses tanıma desteklenmiyor.";
-        return;
-      }
-
-      if (isListening) {
-        recognition.stop();
-      } else {
-        try {
-          recognition.start();
-        } catch (error) {
-          stateText.textContent = "Mikrofon başlatılamadı. Biraz bekleyip tekrar dene.";
-        }
-      }
-    });
-
-    document.querySelectorAll("[data-command]").forEach(button => {
-      button.addEventListener("click", () => {
-        const command = button.dataset.command;
-        addMessage("user", command);
-        processCommand(command);
-      });
-    });
-
-    connectionStatus.textContent = "Sistem hazır";
-    console.log("JARVIS başlatıldı.");
-  </script>
 </body>
 </html>
-
