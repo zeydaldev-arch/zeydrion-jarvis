@@ -1,6 +1,7 @@
+
 "use strict";
 
-// JARVIS temel elemanları
+// JARVIS arayüz elemanları
 const chat = document.getElementById("chat");
 const userInput = document.getElementById("userInput");
 const sendButton = document.getElementById("sendButton");
@@ -12,9 +13,15 @@ const orb = document.getElementById("orb");
 const voiceSelect = document.getElementById("voiceSelect");
 const connectionStatus = document.getElementById("connectionStatus");
 
+// Cloudflare Worker API adresi
+const API_URL = "https://jarvis-api.zeydal-dev.workers.dev/api/chat";
+
 let recognition = null;
 let isListening = false;
 let voices = [];
+
+// Gemini konuşma geçmişi
+let conversationHistory = [];
 
 // Durum güncelleme
 function setState(message, mode = "") {
@@ -26,7 +33,7 @@ function setState(message, mode = "") {
   }
 }
 
-// Sohbete mesaj ekleme
+// Mesaj ekleme
 function addMessage(message, sender = "jarvis") {
   const wrapper = document.createElement("div");
   wrapper.className = `message ${sender}`;
@@ -43,7 +50,7 @@ function addMessage(message, sender = "jarvis") {
   chat.scrollTop = chat.scrollHeight;
 }
 
-// Türkçe sesleri yükleme
+// Sesleri yükleme
 function loadVoices() {
   voices = window.speechSynthesis
     ? window.speechSynthesis.getVoices()
@@ -76,7 +83,7 @@ if ("speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = loadVoices;
 }
 
-// JARVIS'in konuşması
+// Sesli cevap
 function speak(message) {
   if (!("speechSynthesis" in window)) {
     setState("Sesli yanıt desteklenmiyor");
@@ -98,29 +105,84 @@ function speak(message) {
     utterance.voice = selectedVoice;
   }
 
-  utterance.onstart = () => setState("Konuşuyorum...", "speaking");
+  utterance.onstart = () => {
+    setState("Konuşuyorum...", "speaking");
+  };
 
-  utterance.onend = () => setState("Hazırım");
+  utterance.onend = () => {
+    setState("Hazırım");
+  };
 
-  utterance.onerror = () => setState("Sesli yanıt tamamlanamadı");
+  utterance.onerror = () => {
+    setState("Sesli yanıt tamamlanamadı");
+  };
 
   window.speechSynthesis.speak(utterance);
 }
 
-// Yanıt verme
+// Yerel cevap
 function reply(message) {
   addMessage(message, "jarvis");
   speak(message);
 }
 
+// Gemini API bağlantısı
+async function askGemini(message) {
+  setState("Yapay zekâ düşünüyor...");
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: message,
+        history: conversationHistory.slice(-10)
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "API bağlantı hatası");
+    }
+
+    if (!data.reply) {
+      throw new Error("Yapay zekâ cevap döndürmedi.");
+    }
+
+    const answer = data.reply.trim();
+
+    // Konuşma geçmişini güncelle
+    conversationHistory.push(
+      { role: "user", text: message },
+      { role: "model", text: answer }
+    );
+
+    conversationHistory = conversationHistory.slice(-10);
+
+    reply(answer);
+
+  } catch (error) {
+    console.error("JARVIS API hatası:", error);
+
+    reply(
+      "Şu anda yapay zekâ sunucusuna ulaşamıyorum. " +
+      "İnternet bağlantısını veya API ayarlarını kontrol edebilir misiniz?"
+    );
+  }
+}
+
 // Komutları işleme
-function processCommand(command) {
+async function processCommand(command) {
   const text = command.toLocaleLowerCase("tr-TR").trim();
 
   if (!text) return;
 
   addMessage(command, "user");
 
+  // Konuşmayı durdur
   if (
     text.includes("sus") ||
     text.includes("sesini kes") ||
@@ -132,6 +194,7 @@ function processCommand(command) {
     return;
   }
 
+  // Telefon kilidi
   if (
     text.includes("telefonu kilitle") ||
     text.includes("ekranı kilitle") ||
@@ -140,12 +203,13 @@ function processCommand(command) {
     text.includes("ekranı kapat")
   ) {
     reply(
-      "Bu web sürümünde telefon ekranını kilitleme yetkim bulunmuyor. " +
-      "Android uygulaması sürümünde bu özelliği uygun sistem izinleriyle geliştirebiliriz."
+      "Bu web sürümünde telefon ekranını kilitleyemiyorum. " +
+      "Android uygulaması sürümünde gerekli sistem izinleriyle bu özelliği geliştirebiliriz."
     );
     return;
   }
 
+  // Selamlama
   if (
     text.includes("merhaba") ||
     text.includes("selam") ||
@@ -155,16 +219,19 @@ function processCommand(command) {
     return;
   }
 
+  // Kimlik
   if (text.includes("kimsin") || text.includes("adın ne")) {
     reply("Ben JARVIS. Kişisel dijital asistanınızım.");
     return;
   }
 
+  // Nasılsın
   if (text.includes("nasılsın")) {
     reply("Teşekkür ederim. Sistemlerim çalışmaya hazır. Siz nasılsınız?");
     return;
   }
 
+  // Saat
   if (text.includes("saat kaç") || text.includes("saati söyle")) {
     const time = new Date().toLocaleTimeString("tr-TR", {
       hour: "2-digit",
@@ -175,7 +242,11 @@ function processCommand(command) {
     return;
   }
 
-  if (text.includes("bugünün tarihi") || text.includes("tarih ne")) {
+  // Tarih
+  if (
+    text.includes("bugünün tarihi") ||
+    text.includes("tarih ne")
+  ) {
     const date = new Date().toLocaleDateString("tr-TR", {
       day: "numeric",
       month: "long",
@@ -186,6 +257,7 @@ function processCommand(command) {
     return;
   }
 
+  // İnternet siteleri
   if (text.includes("youtube")) {
     reply("YouTube'u açıyorum.");
     window.open("https://www.youtube.com", "_blank", "noopener");
@@ -204,17 +276,20 @@ function processCommand(command) {
     return;
   }
 
+  // Yardım
   if (
     text.includes("yardım") ||
     text.includes("neler yapabilirsin")
   ) {
     reply(
-      "Şimdilik saat ve tarih söyleyebilir, YouTube, Google ve GitHub açabilir, " +
-      "sizinle temel sohbet edebilir ve sesli komutlarınızı dinleyebilirim."
+      "Saat ve tarih söyleyebilir, internet sitelerini açabilir, " +
+      "sesli komutlarınızı dinleyebilir ve artık yapay zekâ desteğiyle " +
+      "genel sorularınızı cevaplayabilirim."
     );
     return;
   }
 
+  // Teşekkür
   if (
     text.includes("teşekkür") ||
     text.includes("sağ ol")
@@ -223,12 +298,11 @@ function processCommand(command) {
     return;
   }
 
-  reply(
-    "Bu komutu henüz öğrenmedim. Zamanla yeni özellikler ekleyerek beni geliştirebiliriz."
-  );
+  // Tanımlanmayan soruları Gemini'ye gönder
+  await askGemini(command);
 }
 
-// Yazılı komut gönderme
+// Yazılı mesaj gönderme
 function sendMessage() {
   const message = userInput.value.trim();
 
@@ -246,7 +320,7 @@ userInput.addEventListener("keydown", event => {
   }
 });
 
-// Ses tanıma sistemini hazırlama
+// Ses tanıma
 const SpeechRecognition =
   window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -277,7 +351,9 @@ if (SpeechRecognition) {
 
   recognition.onend = () => {
     isListening = false;
-    setState("Hazırım");
+    if (state.textContent === "Sizi dinliyorum...") {
+      setState("Hazırım");
+    }
   };
 } else {
   micButton.disabled = true;
@@ -317,11 +393,14 @@ stopButton.addEventListener("click", () => {
 // Sohbeti temizle
 clearButton.addEventListener("click", () => {
   chat.innerHTML = "";
+  conversationHistory = [];
+
   window.speechSynthesis?.cancel();
+
   setState("Sohbet temizlendi");
 });
 
-// Hızlı komut düğmeleri
+// Hızlı komutlar
 document.querySelectorAll("[data-command]").forEach(button => {
   button.addEventListener("click", () => {
     processCommand(button.dataset.command);
@@ -329,9 +408,10 @@ document.querySelectorAll("[data-command]").forEach(button => {
 });
 
 // Başlangıç
-connectionStatus.textContent = "Sistem hazır";
+connectionStatus.textContent = "API bağlantısı hazır";
 setState("Hazırım");
+
 addMessage(
-  "Merhaba. Ben JARVIS. Komutlarınızı yazabilir veya mikrofon düğmesine basarak konuşabilirsiniz.",
+  "Merhaba. Ben JARVIS. Artık yapay zekâ desteğiyle de sorularınızı cevaplayabilirim.",
   "jarvis"
 );
